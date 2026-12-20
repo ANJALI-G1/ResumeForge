@@ -3,8 +3,9 @@ import Dashboard from './pages/Dashboard'
 import Upload from './pages/Upload'
 import Profile from './pages/Profile'
 import Analyze from './pages/Analyze'
+import Versions from './pages/Versions'
 
-const TABS = ['Dashboard', 'Upload', 'Profile', 'Analyze']
+const TABS = ['Dashboard', 'Upload', 'Profile', 'Analyze', 'Versions']
 
 export default function App() {
   const [tab, setTab] = useState('Dashboard')
@@ -30,7 +31,8 @@ export default function App() {
         {tab === 'Dashboard' && <Dashboard go={setTab} />}
         {tab === 'Upload' && <Upload go={setTab} />}
         {tab === 'Profile' && <Profile />}
-        {tab === 'Analyze' && <Analyze />}
+        {tab === 'Analyze' && <Analyze go={setTab} />}
+        {tab === 'Versions' && <Versions />}
       </main>
     </div>
   )
