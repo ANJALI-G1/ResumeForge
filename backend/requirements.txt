@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-multipart
+pymupdf
+python-docx
+boto3
+jinja2
