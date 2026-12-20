@@ -3,11 +3,38 @@ from fastapi import APIRouter, UploadFile, File, HTTPException
 from .config import settings
 from .db import get_db
 from .parser import extract_text, ALLOWED
+from .bedrock import ask_json
+from .profile_schema import SYSTEM_PROMPT, add_ids
+import json
 
 router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 
 MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}
 
+
+@router.post("/{upload_id}/parse")
+def parse_upload(upload_id: int):
+    with get_db() as db:
+        row = db.execute(
+            "SELECT raw_text FROM uploads WHERE id = ?", (upload_id,)
+        ).fetchone()
+    if not row:
+        raise HTTPException(404, "Upload not found")
+
+    text = row["raw_text"][:15000]
+    try:
+        parsed = ask_json(SYSTEM_PROMPT, f"RESUME TEXT:\n{text}")
+    except Exception as e:
+        raise HTTPException(502, f"Bedrock call failed: {e}")
+
+    parsed = add_ids(parsed, upload_id)
+
+    with get_db() as db:
+        db.execute(
+            "UPDATE uploads SET parsed_json = ? WHERE id = ?",
+            (json.dumps(parsed), upload_id),
+        )
+    return parsed
 
 @router.post("")
 async def upload_resume(file: UploadFile = File(...)):

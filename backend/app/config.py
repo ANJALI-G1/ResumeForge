@@ -7,8 +7,11 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("../data")
     max_upload_mb: int = 5
-    aws_region: str = "ap-south-1"
+    aws_region: str = "ap-southeast-2"
     bedrock_model_id: str = ""
+    ai_provider: str = "bedrock"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     @property
     def db_path(self) -> Path:
