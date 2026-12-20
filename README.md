@@ -160,9 +160,6 @@ Admin -> SSM Session Manager (no SSH, no key pair)
 | EBS | Separate encrypted `/data` volume for the database, uploads, and every version |
 | IAM role | SSM access and permission for the AI provider (Bedrock, or one SSM parameter for the Gemini key) |
 | Security Group | Inbound 80/443 only, no port 22 |
-| SSM Session Manager | Admin access without SSH |
-| DLM | Automatic daily EBS snapshots |
-| AWS Budgets | Cost alerts |
 
 
 ## Privacy
