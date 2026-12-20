@@ -1,45 +1,22 @@
+import json
 import uuid
+from pathlib import Path
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
+
+from .bedrock import ask_json
 from .config import settings
 from .db import get_db
 from .parser import extract_text, ALLOWED
-from .bedrock import ask_json
-from .profile_schema import SYSTEM_PROMPT, add_ids
-import json
+from .profile_schema import SYSTEM_PROMPT, add_ids, fix_links
 
 router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 
 MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}
 
 
-@router.post("/{upload_id}/parse")
-def parse_upload(upload_id: int):
-    with get_db() as db:
-        row = db.execute(
-            "SELECT raw_text FROM uploads WHERE id = ?", (upload_id,)
-        ).fetchone()
-    if not row:
-        raise HTTPException(404, "Upload not found")
-
-    text = row["raw_text"][:15000]
-    try:
-        parsed = ask_json(SYSTEM_PROMPT, f"RESUME TEXT:\n{text}")
-    except Exception as e:
-        raise HTTPException(502, f"Bedrock call failed: {e}")
-
-    parsed = add_ids(parsed, upload_id)
-
-    with get_db() as db:
-        db.execute(
-            "UPDATE uploads SET parsed_json = ? WHERE id = ?",
-            (json.dumps(parsed), upload_id),
-        )
-    return parsed
-
 @router.post("")
 async def upload_resume(file: UploadFile = File(...)):
-    from pathlib import Path
-
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED:
         raise HTTPException(400, "Only PDF and DOCX files are allowed")
@@ -98,10 +75,34 @@ def get_upload(upload_id: int):
     return dict(row)
 
 
+@router.post("/{upload_id}/parse")
+def parse_upload(upload_id: int):
+    with get_db() as db:
+        row = db.execute(
+            "SELECT raw_text FROM uploads WHERE id = ?", (upload_id,)
+        ).fetchone()
+    if not row:
+        raise HTTPException(404, "Upload not found")
+
+    raw = row["raw_text"]
+    try:
+        parsed = ask_json(SYSTEM_PROMPT, f"RESUME TEXT:\n{raw[:15000]}")
+    except Exception as e:
+        raise HTTPException(502, f"AI call failed: {e}")
+
+    parsed = fix_links(parsed, raw)   # keep only real URLs found in the PDF
+    parsed = add_ids(parsed, upload_id)
+
+    with get_db() as db:
+        db.execute(
+            "UPDATE uploads SET parsed_json = ? WHERE id = ?",
+            (json.dumps(parsed), upload_id),
+        )
+    return parsed
+
+
 @router.delete("/{upload_id}")
 def delete_upload(upload_id: int):
-    from pathlib import Path
-
     with get_db() as db:
         row = db.execute(
             "SELECT stored_path FROM uploads WHERE id = ?", (upload_id,)
