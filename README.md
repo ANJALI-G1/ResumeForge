@@ -5,6 +5,31 @@
 Upload your existing resumes once, build a reusable Master Career Profile, paste a job description, and generate a tailored PDF. Every rewrite is checked by a plain-code validator, so the AI cannot slip in skills, numbers, or achievements that are not in your profile.
 
 ---
+## 📸 Application Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Application Overview</b><br><br>
+      <img src="https://github.com/user-attachments/assets/7fc90107-c7b6-4aad-ba41-53781d3842e7" width="100%">
+    </td>
+    <td width="50%" align="center">
+      <b>Career Profile</b><br><br>
+      <img src="https://github.com/user-attachments/assets/8b7d43f3-eaeb-4395-a26e-05fb5994f7a5" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Job Description Analysis</b><br><br>
+      <img src="https://github.com/user-attachments/assets/e6aeabcd-c529-44bb-8bd4-d17b77600a46" width="100%">
+    </td>
+    <td width="50%" align="center">
+      <b>Generated Resume</b><br><br>
+      <img src="https://github.com/user-attachments/assets/d5e17f9a-0337-41e6-b723-d59c1deef34c" width="100%">
+    </td>
+  </tr>
+</table>
+
 
 ## Features
 
