@@ -187,10 +187,4 @@ Admin -> SSM Session Manager (no SSH, no key pair)
 | Security Group | Inbound 80/443 only, no port 22 |
 
 
-## Privacy
 
-Resumes contain personal data. In this version your data stays on your machine (or your own EBS volume), except for the text sent to the AI provider you choose. Use sample data for demos and screenshots.
-
-## License
-
-Add a license of your choice (for example MIT) before making the repo public.
